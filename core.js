@@ -53,7 +53,7 @@
         { type: 'phone', need: 3 },
         { type: 'snack', need: 3 }
       ],
-      decoyTypes: ['hat', 'sock', 'glasses', 'mug'],
+      decoyTypes: ['hat', 'sock', 'glasses', 'mug', 'pen'],
       maxCover: 1, extraDecoyPiles: 1, pileMax: 3
     },
     {
@@ -64,7 +64,7 @@
         { type: 'book',  need: 4 },
         { type: 'sock',  need: 4 }
       ],
-      decoyTypes: ['hat', 'glasses', 'mug'],
+      decoyTypes: ['hat', 'glasses', 'mug', 'bag'],
       maxCover: 2, extraDecoyPiles: 2, pileMax: 3
     },
     {
@@ -75,36 +75,37 @@
         { type: 'snack', need: 4 },
         { type: 'book',  need: 4 }
       ],
-      decoyTypes: ['hat', 'glasses', 'mug', 'shirt', 'sock'],
+      decoyTypes: ['hat', 'glasses', 'mug', 'shirt', 'sock', 'bag'],
       maxCover: 3, extraDecoyPiles: 3, pileMax: 3
     },
     {
       name: 'Cozinha', room: 'cozinha',
       rows: 4, cols: 4,
       targets: [
-        { type: 'mug',   need: 5 },
-        { type: 'snack', need: 4 },
-        { type: 'book',  need: 4 }
+        { type: 'mug',    need: 5 },
+        { type: 'bottle', need: 4 },
+        { type: 'apple',  need: 4 }
       ],
-      decoyTypes: ['shirt', 'hat', 'glasses'],
+      decoyTypes: ['cup', 'shirt', 'hat', 'key'],
       maxCover: 3, extraDecoyPiles: 4, pileMax: 3
     },
     {
       name: 'Escritório', room: 'escritorio',
       rows: 4, cols: 5,
       targets: [
-        { type: 'phone',   need: 5 },
-        { type: 'book',    need: 4 },
-        { type: 'glasses', need: 4 }
+        { type: 'phone', need: 5 },
+        { type: 'book',  need: 4 },
+        { type: 'pen',   need: 4 }
       ],
-      decoyTypes: ['shirt', 'mug', 'hat', 'sock'],
+      decoyTypes: ['shirt', 'mug', 'hat', 'glasses', 'key'],
       maxCover: 4, extraDecoyPiles: 5, pileMax: 3
     }
   ];
 
   // Pools de objetos que já têm arte 3D (usados por fases infinitas e para
   // manter o jogo 100% em imagens, sem fallback de emoji).
-  const ART_TYPES = ['shirt', 'phone', 'snack', 'book', 'sock', 'hat', 'glasses', 'mug'];
+  const ART_TYPES = ['shirt', 'phone', 'snack', 'book', 'sock', 'hat', 'glasses', 'mug',
+                     'key', 'bag', 'apple', 'bottle', 'cup', 'pen'];
 
   function getConfig(i) {
     if (i < LEVELS.length) return LEVELS[i];

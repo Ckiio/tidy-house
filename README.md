@@ -23,9 +23,18 @@ Um clone jogável no navegador do jogo *Tidy House* (Shycheese), feito em HTML/C
 | Arquivo | Descrição |
 |---------|-----------|
 | `index.html` | Página principal |
-| `style.css`  | Estilo (visual aconchegante, mesa 3D) |
+| `style.css`  | Estilo (visual aconchegante + cenários 3D de cada cômodo) |
 | `core.js`    | Lógica pura: catálogo de itens, geração de fases e verificador de solvibilidade |
 | `ui.js`      | Interface, renderização, animações e controle do jogo |
+| `assets/items/*.png` | Objetos em render 3D (gerados por IA, fundo transparente) |
+| `assets/rooms/*.png` | Cenários de cada cômodo (estudo, quarto, sala, cozinha, escritório) |
+| `make_assets.py` | Script que remove o fundo verde das imagens geradas e gera os PNGs transparentes |
+
+## Visuais (assets gerados)
+Os objetos e os cômodos são imagens 3D geradas por IA (estilo *clay* pastel, fiel ao app original).
+Cada item usa `assets/items/<tipo>.png`; se a imagem não existir, o jogo cai automaticamente
+para o emoji correspondente (fallback). Cada fase aponta para o seu cenário de casa via `room`
+(em `core.js`), usado como fundo do tabuleiro, com um gradiente temático de reserva.
 
 ## Rodar localmente
 Basta abrir `index.html` no navegador. Para testar em um servidor:
