@@ -40,21 +40,24 @@
     candle:  { emoji: '🕯️', name: 'Vela',      color: '#fff0c8' }
   };
 
-  // ---- Configuração das fases (dificuldade crescente) ----
+  // ---- Configuração das fases (dificuldade crescente + cenário de casa) ----
+  // Cada fase usa apenas os objetos que já possuem arte 3D gerada, e aponta
+  // para o seu cômodo (room). Quando novas artes forem geradas, basta ampliar
+  // os pools abaixo.
   const LEVELS = [
     {
-      name: 'Estudo',
+      name: 'Estudo', room: 'estudo',
       rows: 3, cols: 4,
       targets: [
         { type: 'shirt', need: 4 },
         { type: 'phone', need: 3 },
         { type: 'snack', need: 3 }
       ],
-      decoyTypes: ['hat', 'sock'],
+      decoyTypes: ['hat', 'sock', 'glasses', 'mug'],
       maxCover: 1, extraDecoyPiles: 1, pileMax: 3
     },
     {
-      name: 'Quarto',
+      name: 'Quarto', room: 'quarto',
       rows: 3, cols: 4,
       targets: [
         { type: 'shirt', need: 5 },
@@ -65,50 +68,57 @@
       maxCover: 2, extraDecoyPiles: 2, pileMax: 3
     },
     {
-      name: 'Sala',
+      name: 'Sala', room: 'sala',
       rows: 4, cols: 4,
       targets: [
         { type: 'phone', need: 5 },
         { type: 'snack', need: 4 },
         { type: 'book',  need: 4 }
       ],
-      decoyTypes: ['key', 'bag', 'apple'],
+      decoyTypes: ['hat', 'glasses', 'mug', 'shirt', 'sock'],
       maxCover: 3, extraDecoyPiles: 3, pileMax: 3
     },
     {
-      name: 'Cozinha',
+      name: 'Cozinha', room: 'cozinha',
       rows: 4, cols: 4,
       targets: [
-        { type: 'mug',    need: 5 },
-        { type: 'bottle', need: 4 },
-        { type: 'apple',  need: 4 }
+        { type: 'mug',   need: 5 },
+        { type: 'snack', need: 4 },
+        { type: 'book',  need: 4 }
       ],
-      decoyTypes: ['cup', 'pen', 'flower'],
+      decoyTypes: ['shirt', 'hat', 'glasses'],
       maxCover: 3, extraDecoyPiles: 4, pileMax: 3
     },
     {
-      name: 'Escritório',
+      name: 'Escritório', room: 'escritorio',
       rows: 4, cols: 5,
       targets: [
-        { type: 'laptop', need: 5 },
-        { type: 'pen',    need: 4 },
-        { type: 'phone',  need: 4 }
+        { type: 'phone',   need: 5 },
+        { type: 'book',    need: 4 },
+        { type: 'glasses', need: 4 }
       ],
-      decoyTypes: ['book', 'glasses', 'game'],
+      decoyTypes: ['shirt', 'mug', 'hat', 'sock'],
       maxCover: 4, extraDecoyPiles: 5, pileMax: 3
     }
   ];
 
+  // Pools de objetos que já têm arte 3D (usados por fases infinitas e para
+  // manter o jogo 100% em imagens, sem fallback de emoji).
+  const ART_TYPES = ['shirt', 'phone', 'snack', 'book', 'sock', 'hat', 'glasses', 'mug'];
+
   function getConfig(i) {
     if (i < LEVELS.length) return LEVELS[i];
-    // Fases infinitas além das 5: variação determinística e um pouco mais difícil
+    // Fases infinitas além das 5: variação determinística, usando apenas os
+    // objetos que já possuem arte 3D, e alternando os cenários de casa.
     const rng = mulberry32(9999 + i);
-    const types = Object.keys(ITEM_TYPES);
+    const rooms = ['estudo', 'quarto', 'sala', 'cozinha', 'escritorio'];
+    const types = ART_TYPES.slice();
     shuffle(types, rng);
     const targets = types.slice(0, 3).map((t) => ({ type: t, need: 5 + Math.floor(rng() * 2) }));
     const decoys = types.slice(3, 7);
     return {
       name: 'Fase ' + (i + 1),
+      room: rooms[i % rooms.length],
       rows: 4, cols: 5,
       targets, decoyTypes: decoys,
       maxCover: 4, extraDecoyPiles: 5, pileMax: 3
@@ -180,7 +190,7 @@
       need: t.need
     }));
 
-    return { name: cfg.name, rows: cfg.rows, cols: cfg.cols, categories, piles, needByType };
+    return { name: cfg.name, room: cfg.room || 'estudo', rows: cfg.rows, cols: cfg.cols, categories, piles, needByType };
   }
 
   // ---- Verifica se a fase é solucionável (solver guloso) ----

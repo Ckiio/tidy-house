@@ -1,5 +1,5 @@
 /* =====================================================================
- * Tidy House — Estilo (visual aconchegante, inspirado no app original)
+ * Tidy House — Estilo (visual aconchegante + cenários de casa 3D)
  * ===================================================================== */
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body {
@@ -16,8 +16,7 @@ html, body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background:
-    radial-gradient(120% 60% at 50% -10%, #ffe7c9 0%, #f7c9a8 45%, #e9a87f 100%);
+  background: radial-gradient(120% 60% at 50% -10%, #ffe7c9 0%, #f7c9a8 45%, #e9a87f 100%);
   position: relative;
   overflow: hidden;
 }
@@ -66,7 +65,8 @@ html, body {
   content: '✓'; position: absolute; top: 4px; right: 8px;
   color: #2ecc71; font-weight: 900; font-size: 14px;
 }
-.cat-emoji { font-size: 30px; line-height: 1; }
+.cat-visual { display: block; width: 46px; height: 46px; margin: 0 auto; }
+.cat-visual .visual { width: 100%; height: 100%; }
 .cat-name { font-size: 11px; font-weight: 700; color: #6b4a36; margin-top: 2px; }
 .cat-count { font-size: 13px; font-weight: 800; color: #3a2c22; margin: 2px 0 4px; }
 .cat-count .got { color: #e07a3a; }
@@ -74,103 +74,96 @@ html, body {
 .cat-fill { height: 100%; background: linear-gradient(90deg, #ffb65c, #ff8a3c); width: 0; transition: width .35s; }
 .cat.done .cat-fill { background: linear-gradient(90deg, #58d68d, #2ecc71); }
 
-/* ---------- Tabuleiro (mesa 3D) ---------- */
+/* ---------- Tabuleiro (cenário 3D do cômodo) ---------- */
 .board {
   --cols: 4;
   flex: 1;
   margin: 8px 12px;
-  padding: 18px 10px 26px;
+  padding: 20px 10px 28px;
   display: grid;
   grid-template-columns: repeat(var(--cols), 1fr);
   gap: 6px 4px;
   align-content: start;
-  background:
-    repeating-linear-gradient(90deg, #c98a5a 0 38px, #bd7f50 38px 76px);
   border-radius: 18px;
-  box-shadow: inset 0 8px 18px #00000035, 0 10px 24px #00000030;
-  position: relative;
+  background-color: #c98a5a;
   border: 6px solid #a9693c;
+  box-shadow: inset 0 10px 22px #00000045, 0 10px 24px #00000030;
+  position: relative;
   overflow: hidden;
 }
-/* brilho de "madeira" */
-.board::before {
-  content: ''; position: absolute; inset: 0;
-  background: radial-gradient(80% 50% at 50% 0%, #ffffff22, transparent 70%);
-  pointer-events: none;
+.board::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(80% 60% at 50% 30%, transparent 55%, #00000033 100%);
 }
 .cell {
   position: relative;
-  height: 92px;
+  height: 96px;
   display: flex; align-items: flex-end; justify-content: center;
 }
 .item {
-  --bg: #ffd1dc;
   position: absolute;
   bottom: 0; left: 50%; transform: translateX(-50%);
-  width: 56px; height: 56px;
+  width: 60px; height: 60px;
   display: flex; align-items: center; justify-content: center;
-  font-size: 34px;
-  background: var(--bg);
-  border-radius: 14px;
-  box-shadow: 0 4px 0 #00000022, inset 0 3px 4px #ffffffaa, inset 0 -4px 6px #00000022;
-  border: 2px solid #ffffffcc;
   cursor: default;
-  user-select: none;
-  transition: transform .1s, filter .1s;
 }
-.item.top {
-  cursor: pointer;
-  filter: drop-shadow(0 4px 4px #00000033);
+.item.top { cursor: pointer; }
+.item.top:hover { filter: brightness(1.05); }
+.item.top:hover .visual { transform: translateY(-4px) scale(1.05); }
+.item.top:active .visual { transform: translateY(0) scale(0.96); }
+.item .visual { transition: transform .1s; }
+
+.visual {
+  display: flex; align-items: center; justify-content: center;
+  width: 60px; height: 60px;
 }
-.item.top:hover { transform: translateX(-50%) translateY(-4px) scale(1.04); }
-.item.top:active { transform: translateX(-50%) translateY(0) scale(0.96); }
-.item.hint {
-  animation: pulse 0.9s ease-in-out infinite;
+.visual img {
+  width: 100%; height: 100%; object-fit: contain;
+  filter: drop-shadow(0 4px 4px rgba(0,0,0,.35));
+  user-select: none; -webkit-user-drag: none;
 }
+.visual.emoji {
+  font-size: 34px;
+  background: #ffffffcc;
+  border-radius: 14px;
+  box-shadow: 0 3px 8px #00000022, inset 0 0 0 2px #ffffff;
+}
+
+/* brilho da dica */
+.item.hint .visual { animation: pulse 0.9s ease-in-out infinite; }
 @keyframes pulse {
-  0%, 100% { box-shadow: 0 4px 0 #00000022, 0 0 0 0 #ffe14dcc, inset 0 3px 4px #ffffffaa; }
-  50% { box-shadow: 0 4px 0 #00000022, 0 0 0 8px #ffe14d00, inset 0 3px 4px #ffffffaa; filter: brightness(1.15); }
+  0%, 100% { filter: drop-shadow(0 0 0 #ffe14d00); }
+  50% { filter: drop-shadow(0 0 10px #ffe14daa) brightness(1.12); }
 }
 
 /* ---------- Bandeja temporária ---------- */
 .tray-wrap { padding: 6px 12px 14px; }
 .tray-label { font-size: 12px; font-weight: 700; color: #6b4a36; margin: 0 4px 6px; text-align: center; }
-.tray {
-  display: flex; gap: 8px; justify-content: center;
-}
+.tray { display: flex; gap: 8px; justify-content: center; }
 .slot {
   width: 56px; height: 56px; border-radius: 14px;
   background: #ffffff55;
   box-shadow: inset 0 0 0 2px #ffffff88;
   display: flex; align-items: center; justify-content: center;
-  font-size: 32px;
   border: 2px dashed #ffffff99;
 }
 .slot.filled {
-  background: var(--bg);
+  background: #fff;
   border: 2px solid #ffffffcc;
   box-shadow: 0 4px 8px #00000022, inset 0 3px 4px #ffffffaa;
 }
+.slot .visual { width: 48px; height: 48px; }
 .slot.pop { animation: pop .25s ease; }
-@keyframes pop {
-  0% { transform: scale(0.4); }
-  60% { transform: scale(1.15); }
-  100% { transform: scale(1); }
-}
+@keyframes pop { 0% { transform: scale(0.4); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
 
 /* ---------- Voo da coleta ---------- */
 .fly {
-  --bg: #ffd1dc;
   position: fixed; z-index: 999;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 34px;
-  background: var(--bg);
-  border-radius: 14px;
-  border: 2px solid #ffffffcc;
-  box-shadow: 0 6px 14px #00000033;
   pointer-events: none;
+  display: flex; align-items: center; justify-content: center;
   transition: transform .45s cubic-bezier(.4,.0,.2,1), opacity .45s;
 }
+.fly .visual { width: 100%; height: 100%; }
 
 /* ---------- Overlay ---------- */
 .overlay {
@@ -201,5 +194,5 @@ html, body {
 
 @media (max-width: 380px) {
   .cat { width: 84px; }
-  .item, .slot { width: 50px; height: 50px; font-size: 30px; }
+  .item, .visual { width: 52px; height: 52px; }
 }

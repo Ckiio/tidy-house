@@ -1,6 +1,8 @@
 /* =====================================================================
  * Tidy House — Interface / controle do jogo (navegador)
  * Depende de core.js (window.TH).
+ * Renderiza objetos como imagens 3D geradas (assets/items/<tipo>.png),
+ * com fallback automático para emoji caso a imagem não exista.
  * ===================================================================== */
 (function () {
   'use strict';
@@ -8,14 +10,24 @@
   const TH = window.TH;
   const TRAY_CAP = 5;
   const HINT_IDLE_MS = 6000;
+  const ITEM_IMG = (t) => 'assets/items/' + t + '.png';
+
+  // Cenários de cada cômodo: imagem de fundo + gradiente de reserva
+  const ROOMS = {
+    estudo:     { img: 'assets/rooms/estudo.png',     grad: 'linear-gradient(160deg,#f4e6cb,#d8b78c)' },
+    quarto:     { img: 'assets/rooms/quarto.png',     grad: 'linear-gradient(160deg,#ecdef5,#c6aee0)' },
+    sala:       { img: 'assets/rooms/sala.png',       grad: 'linear-gradient(160deg,#fbe0d2,#e7b298)' },
+    cozinha:    { img: 'assets/rooms/cozinha.png',    grad: 'linear-gradient(160deg,#fdead0,#e8c790)' },
+    escritorio: { img: 'assets/rooms/escritorio.png', grad: 'linear-gradient(160deg,#dde9f3,#b6cde0)' }
+  };
 
   // ---------- Estado ----------
   let levelIndex = 0;
-  let level = null;        // fase gerada (imutável)
-  let work = null;         // pilhas mutáveis (cópia de level.piles)
-  let tray = [];           // itens na bandeja temporária
-  let collected = {};      // tipo -> quantidade coletada
-  let history = [];        // pilha de jogadas p/ desfazer
+  let level = null;
+  let work = null;
+  let tray = [];
+  let collected = {};
+  let history = [];
   let timer = 0, timerId = null, running = false;
   let muted = false;
   let idleTimer = null;
@@ -30,6 +42,21 @@
   const boardEl = $('board');
   const trayEl = $('tray');
   const overlayEl = $('overlay');
+
+  // ---------- Cria um "visual" de item (imagem com fallback de emoji) ----------
+  function visual(type) {
+    const wrap = document.createElement('span');
+    wrap.className = 'visual';
+    const info = TH.ITEM_TYPES[type];
+    const img = document.createElement('img');
+    img.src = ITEM_IMG(type);
+    img.alt = info.name;
+    img.draggable = false;
+    img.loading = 'eager';
+    img.onerror = () => { wrap.textContent = info.emoji; wrap.classList.add('emoji'); };
+    wrap.appendChild(img);
+    return wrap;
+  }
 
   // ---------- Áudio (WebAudio simples) ----------
   function ensureAudio() {
@@ -76,8 +103,7 @@
   }
   function hasAccessibleTarget() {
     for (let c = 0; c < work.length; c++) {
-      const it = topOf(c);
-      if (isTargetItem(it)) return true;
+      if (isTargetItem(topOf(c))) return true;
     }
     return false;
   }
@@ -115,6 +141,15 @@
     return any;
   }
 
+  // ---------- Cenário do cômodo ----------
+  function setRoom(roomKey) {
+    const r = ROOMS[roomKey] || ROOMS.estudo;
+    boardEl.style.backgroundImage = 'url("' + r.img + '"), ' + r.grad;
+    boardEl.style.backgroundSize = 'cover, cover';
+    boardEl.style.backgroundPosition = 'center, center';
+    boardEl.style.backgroundRepeat = 'no-repeat, no-repeat';
+  }
+
   // ---------- Render ----------
   function renderCategories() {
     categoriesEl.innerHTML = '';
@@ -125,11 +160,21 @@
       card.className = 'cat' + (got >= cat.need ? ' done' : '');
       card.dataset.type = cat.type;
       card.style.setProperty('--c', cat.color);
-      card.innerHTML =
-        '<div class="cat-emoji">' + cat.emoji + '</div>' +
-        '<div class="cat-name">' + cat.name + '</div>' +
-        '<div class="cat-count"><span class="got">' + got + '</span>/' + cat.need + '</div>' +
-        '<div class="cat-bar"><div class="cat-fill" style="width:' + pct + '%"></div></div>';
+      const v = visual(cat.type);
+      v.classList.add('cat-visual');
+      card.appendChild(v);
+      const name = document.createElement('div');
+      name.className = 'cat-name';
+      name.textContent = cat.name;
+      card.appendChild(name);
+      const count = document.createElement('div');
+      count.className = 'cat-count';
+      count.innerHTML = '<span class="got">' + got + '</span>/' + cat.need;
+      card.appendChild(count);
+      const bar = document.createElement('div');
+      bar.className = 'cat-bar';
+      bar.innerHTML = '<div class="cat-fill" style="width:' + pct + '%"></div>';
+      card.appendChild(bar);
       categoriesEl.appendChild(card);
     });
   }
@@ -143,13 +188,11 @@
       cell.className = 'cell';
       cell.dataset.cell = c;
       pile.forEach((item, idx) => {
-        const info = TH.ITEM_TYPES[item.type];
         const el = document.createElement('div');
         el.className = 'item' + (idx === pile.length - 1 ? ' top' : '');
-        el.style.bottom = (idx * 13) + 'px';
+        el.style.bottom = (idx * 15) + 'px';
         el.style.zIndex = idx + 1;
-        el.style.setProperty('--bg', info.color);
-        el.textContent = info.emoji;
+        el.appendChild(visual(item.type));
         if (idx === pile.length - 1) {
           el.addEventListener('click', () => onTap(c));
         }
@@ -166,10 +209,9 @@
       slot.className = 'slot';
       const item = tray[i];
       if (item) {
-        const info = TH.ITEM_TYPES[item.type];
         slot.classList.add('filled');
-        slot.style.setProperty('--bg', info.color);
-        slot.textContent = info.emoji;
+        const v = visual(item.type);
+        slot.appendChild(v);
         if (i === tray.length - 1) slot.classList.add('pop');
       }
       trayEl.appendChild(slot);
@@ -179,23 +221,21 @@
   }
 
   // ---------- Animação de voo (coleta) ----------
-  function flyToRect(a, b, emoji, color, cb) {
+  function flyToRect(a, b, type, cb) {
     if (!a || !b) { cb && cb(); return; }
-    const fly = document.createElement('div');
-    fly.className = 'fly';
-    fly.textContent = emoji;
-    fly.style.setProperty('--bg', color);
-    fly.style.left = a.left + 'px';
-    fly.style.top = a.top + 'px';
-    fly.style.width = a.width + 'px';
-    fly.style.height = a.height + 'px';
-    document.body.appendChild(fly);
+    const wrap = visual(type);
+    wrap.className = 'fly';
+    document.body.appendChild(wrap);
+    wrap.style.left = a.left + 'px';
+    wrap.style.top = a.top + 'px';
+    wrap.style.width = a.width + 'px';
+    wrap.style.height = a.height + 'px';
     requestAnimationFrame(() => {
-      fly.style.transform = 'translate(' + (b.left + b.width / 2 - a.left - a.width / 2) + 'px,' +
-        (b.top + b.height / 2 - a.top - a.height / 2) + 'px) scale(0.35)';
-      fly.style.opacity = '0.5';
+      wrap.style.transform = 'translate(' + (b.left + b.width / 2 - a.left - a.width / 2) + 'px,' +
+        (b.top + b.height / 2 - a.top - a.height / 2) + 'px) scale(0.4)';
+      wrap.style.opacity = '0.5';
     });
-    setTimeout(() => { fly.remove(); cb && cb(); }, 460);
+    setTimeout(() => { wrap.remove(); cb && cb(); }, 460);
   }
 
   // ---------- Interação ----------
@@ -207,17 +247,16 @@
     const item = pile[pile.length - 1];
 
     if (isTargetItem(item)) {
-      const cat = level.categories.find((c) => c.type === item.type);
-      const fromEl = boardEl.querySelector('.cell[data-cell="' + cell + '"] .item.top');
-      const toEl = categoriesEl.querySelector('.cat[data-type="' + item.type + '"]');
+      const fromEl = boardEl.querySelector('.cell[data-cell="' + cell + '"] .item.top .visual');
+      const toEl = categoriesEl.querySelector('.cat[data-type="' + item.type + '"] .cat-visual');
       const fromRect = fromEl ? fromEl.getBoundingClientRect() : null;
       const toRect = toEl ? toEl.getBoundingClientRect() : null;
       pile.pop();
       history.push({ kind: 'collect', cell: cell, item: item, type: item.type });
       collected[item.type] = (collected[item.type] || 0) + 1;
-      renderBoard();              // remove o item do tabuleiro já
+      renderBoard();
       clearHint();
-      flyToRect(fromRect, toRect, TH.ITEM_TYPES[item.type].emoji, TH.ITEM_TYPES[item.type].color, () => {
+      flyToRect(fromRect, toRect, item.type, () => {
         renderCategories();
         if (allCollected()) win();
       });
@@ -226,11 +265,7 @@
       return;
     }
 
-    // Não é alvo (decoy ou excedente): vai para a bandeja
-    if (tray.length >= TRAY_CAP) {
-      lose();
-      return;
-    }
+    if (tray.length >= TRAY_CAP) { lose(); return; }
     pile.pop();
     tray.push(item);
     history.push({ kind: 'tray', cell: cell, item: item, slot: tray.length - 1 });
@@ -239,10 +274,7 @@
     sfxTray();
     resetIdle();
 
-    // Se a bandeja encheu e não há mais alvo acessível -> derrota
-    if (tray.length >= TRAY_CAP && !hasAccessibleTarget() && !allCollected()) {
-      lose();
-    }
+    if (tray.length >= TRAY_CAP && !hasAccessibleTarget() && !allCollected()) lose();
   }
 
   function undo() {
@@ -260,7 +292,6 @@
     renderBoard();
     clearHint();
     resetIdle();
-    // se o undo tirou da tela de derrota, esconde overlay
     if (overlayEl.dataset.kind === 'lose') hideOverlay();
   }
 
@@ -271,7 +302,7 @@
     sfxWin();
     showOverlay('win',
       '<div class="big">🎉</div>' +
-      '<h2>Quarto organizado!</h2>' +
+      '<h2>' + level.name + ' organizado!</h2>' +
       '<div class="stars">⭐⭐⭐</div>' +
       '<p class="sub">Tempo: <b>' + fmtTime(timer) + '</b></p>' +
       '<div class="ov-btns">' +
@@ -315,6 +346,7 @@
     collected = {};
     history = [];
     levelNameEl.textContent = level.name;
+    setRoom(level.room);
     hideOverlay();
     renderCategories();
     renderBoard();
@@ -332,11 +364,9 @@
     $('muteBtn').textContent = muted ? '🔇' : '🔊';
   });
 
-  // ---------- Melhor jogada (usada só pelo teste automatizado) ----------
+  // ---------- Melhor jogada (teste automatizado) ----------
   function bestMove() {
-    for (let c = 0; c < work.length; c++) {
-      if (isTargetItem(topOf(c))) return c;
-    }
+    for (let c = 0; c < work.length; c++) if (isTargetItem(topOf(c))) return c;
     if (tray.length < TRAY_CAP) {
       for (let c = 0; c < work.length; c++) {
         const p = work[c];
@@ -356,18 +386,15 @@
   // ---------- Start ----------
   initLevel(0);
 
-  // Hook de depuração (apenas com ?debug=1 na URL) — não afeta o jogo normal.
   if (location.search.indexOf('debug') !== -1) {
     window.__tidy = {
       tap: (c) => onTap(c),
       best: () => bestMove(),
       go: (i) => initLevel(i),
       state: () => ({
-        level: levelIndex,
+        level: levelIndex, room: level.room,
         collected: Object.assign({}, collected),
-        tray: tray.length,
-        trayCap: TRAY_CAP,
-        running: running,
+        tray: tray.length, trayCap: TRAY_CAP, running: running,
         remaining: level.categories.map((c) => ({ type: c.type, need: c.need, got: collected[c.type] || 0 }))
       })
     };
