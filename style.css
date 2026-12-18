@@ -1,0 +1,205 @@
+/* =====================================================================
+ * Tidy House — Estilo (visual aconchegante, inspirado no app original)
+ * ===================================================================== */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0; height: 100%;
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  background: #2b2118;
+  color: #3a2c22;
+  overscroll-behavior: none;
+}
+
+#app {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(120% 60% at 50% -10%, #ffe7c9 0%, #f7c9a8 45%, #e9a87f 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+/* ---------- Topo ---------- */
+.topbar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px;
+  background: linear-gradient(180deg, #ffffffcc, #ffffff88);
+  backdrop-filter: blur(6px);
+  border-bottom: 2px solid #ffffff66;
+  flex-wrap: wrap;
+}
+.brand { font-weight: 800; font-size: 18px; color: #6b3f2a; }
+.meta { font-size: 13px; color: #7a5a45; font-weight: 600; margin-left: auto; }
+.controls { display: flex; gap: 6px; }
+.controls button {
+  border: none; cursor: pointer;
+  width: 38px; height: 38px; border-radius: 12px;
+  background: #fff; box-shadow: 0 2px 0 #00000018;
+  font-size: 18px; transition: transform .08s;
+}
+.controls button:active { transform: translateY(2px); box-shadow: none; }
+
+/* ---------- Categorias-alvo (topo) ---------- */
+.categories {
+  display: flex; gap: 8px; padding: 12px 12px 6px;
+  justify-content: center; flex-wrap: wrap;
+}
+.cat {
+  --c: #ffd1dc;
+  width: 92px;
+  background: #fff;
+  border-radius: 16px;
+  padding: 8px 6px 10px;
+  text-align: center;
+  box-shadow: 0 4px 10px #00000012, inset 0 0 0 3px var(--c);
+  position: relative;
+  transition: transform .15s, box-shadow .2s;
+}
+.cat.done {
+  box-shadow: 0 4px 12px #2ecc7155, inset 0 0 0 3px #2ecc71;
+  transform: translateY(-2px);
+}
+.cat.done::after {
+  content: '✓'; position: absolute; top: 4px; right: 8px;
+  color: #2ecc71; font-weight: 900; font-size: 14px;
+}
+.cat-emoji { font-size: 30px; line-height: 1; }
+.cat-name { font-size: 11px; font-weight: 700; color: #6b4a36; margin-top: 2px; }
+.cat-count { font-size: 13px; font-weight: 800; color: #3a2c22; margin: 2px 0 4px; }
+.cat-count .got { color: #e07a3a; }
+.cat-bar { height: 6px; background: #00000010; border-radius: 99px; overflow: hidden; }
+.cat-fill { height: 100%; background: linear-gradient(90deg, #ffb65c, #ff8a3c); width: 0; transition: width .35s; }
+.cat.done .cat-fill { background: linear-gradient(90deg, #58d68d, #2ecc71); }
+
+/* ---------- Tabuleiro (mesa 3D) ---------- */
+.board {
+  --cols: 4;
+  flex: 1;
+  margin: 8px 12px;
+  padding: 18px 10px 26px;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  gap: 6px 4px;
+  align-content: start;
+  background:
+    repeating-linear-gradient(90deg, #c98a5a 0 38px, #bd7f50 38px 76px);
+  border-radius: 18px;
+  box-shadow: inset 0 8px 18px #00000035, 0 10px 24px #00000030;
+  position: relative;
+  border: 6px solid #a9693c;
+  overflow: hidden;
+}
+/* brilho de "madeira" */
+.board::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(80% 50% at 50% 0%, #ffffff22, transparent 70%);
+  pointer-events: none;
+}
+.cell {
+  position: relative;
+  height: 92px;
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.item {
+  --bg: #ffd1dc;
+  position: absolute;
+  bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 56px; height: 56px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 34px;
+  background: var(--bg);
+  border-radius: 14px;
+  box-shadow: 0 4px 0 #00000022, inset 0 3px 4px #ffffffaa, inset 0 -4px 6px #00000022;
+  border: 2px solid #ffffffcc;
+  cursor: default;
+  user-select: none;
+  transition: transform .1s, filter .1s;
+}
+.item.top {
+  cursor: pointer;
+  filter: drop-shadow(0 4px 4px #00000033);
+}
+.item.top:hover { transform: translateX(-50%) translateY(-4px) scale(1.04); }
+.item.top:active { transform: translateX(-50%) translateY(0) scale(0.96); }
+.item.hint {
+  animation: pulse 0.9s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 4px 0 #00000022, 0 0 0 0 #ffe14dcc, inset 0 3px 4px #ffffffaa; }
+  50% { box-shadow: 0 4px 0 #00000022, 0 0 0 8px #ffe14d00, inset 0 3px 4px #ffffffaa; filter: brightness(1.15); }
+}
+
+/* ---------- Bandeja temporária ---------- */
+.tray-wrap { padding: 6px 12px 14px; }
+.tray-label { font-size: 12px; font-weight: 700; color: #6b4a36; margin: 0 4px 6px; text-align: center; }
+.tray {
+  display: flex; gap: 8px; justify-content: center;
+}
+.slot {
+  width: 56px; height: 56px; border-radius: 14px;
+  background: #ffffff55;
+  box-shadow: inset 0 0 0 2px #ffffff88;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px;
+  border: 2px dashed #ffffff99;
+}
+.slot.filled {
+  background: var(--bg);
+  border: 2px solid #ffffffcc;
+  box-shadow: 0 4px 8px #00000022, inset 0 3px 4px #ffffffaa;
+}
+.slot.pop { animation: pop .25s ease; }
+@keyframes pop {
+  0% { transform: scale(0.4); }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- Voo da coleta ---------- */
+.fly {
+  --bg: #ffd1dc;
+  position: fixed; z-index: 999;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 34px;
+  background: var(--bg);
+  border-radius: 14px;
+  border: 2px solid #ffffffcc;
+  box-shadow: 0 6px 14px #00000033;
+  pointer-events: none;
+  transition: transform .45s cubic-bezier(.4,.0,.2,1), opacity .45s;
+}
+
+/* ---------- Overlay ---------- */
+.overlay {
+  position: absolute; inset: 0; z-index: 500;
+  background: #2b2118aa;
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(3px);
+}
+.overlay.hidden { display: none; }
+.ov-card {
+  background: #fff; border-radius: 22px;
+  padding: 26px 28px; text-align: center; max-width: 320px;
+  box-shadow: 0 20px 50px #00000055;
+  animation: pop .3s ease;
+}
+.ov-card .big { font-size: 52px; }
+.ov-card h2 { margin: 6px 0; color: #6b3f2a; font-size: 22px; }
+.ov-card .stars { font-size: 30px; letter-spacing: 4px; }
+.ov-card .sub { color: #7a5a45; font-size: 14px; margin: 8px 0 16px; }
+.ov-btns { display: flex; flex-direction: column; gap: 10px; }
+.btn {
+  border: none; cursor: pointer; padding: 12px 18px; border-radius: 14px;
+  font-size: 15px; font-weight: 700; background: #f0e3d6; color: #6b4a36;
+  box-shadow: 0 3px 0 #00000018;
+}
+.btn:active { transform: translateY(2px); box-shadow: none; }
+.btn.primary { background: linear-gradient(180deg, #ffb65c, #ff8a3c); color: #fff; }
+
+@media (max-width: 380px) {
+  .cat { width: 84px; }
+  .item, .slot { width: 50px; height: 50px; font-size: 30px; }
+}

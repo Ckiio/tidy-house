@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#f7c9a8" />
+  <title>Tidy House — Organizar Jogo 3D</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">🧹 Tidy House</div>
+      <div class="meta"><span id="levelName">—</span> · ⏱️ <span id="timer">00:00</span></div>
+      <div class="controls">
+        <button id="hintBtn" title="Dica">💡</button>
+        <button id="undoBtn" title="Desfazer">↩️</button>
+        <button id="restartBtn" title="Reiniciar">🔄</button>
+        <button id="muteBtn" title="Som">🔊</button>
+      </div>
+    </header>
+
+    <section id="categories" class="categories"></section>
+
+    <main id="board" class="board"></main>
+
+    <section class="tray-wrap">
+      <div class="tray-label">Armazenamento temporário · <span class="tray-left">5</span> livres</div>
+      <div id="tray" class="tray"></div>
+    </section>
+
+    <div id="overlay" class="overlay hidden"></div>
+  </div>
+
+  <script src="core.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
