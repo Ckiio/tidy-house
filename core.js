@@ -93,11 +93,11 @@
       name: 'Escritório', room: 'escritorio',
       rows: 4, cols: 5,
       targets: [
-        { type: 'phone', need: 5 },
-        { type: 'book',  need: 4 },
+        { type: 'laptop', need: 5 },
+        { type: 'phone', need: 4 },
         { type: 'pen',   need: 4 }
       ],
-      decoyTypes: ['shirt', 'mug', 'hat', 'glasses', 'key'],
+      decoyTypes: ['shirt', 'mug', 'hat', 'glasses', 'key', 'game', 'flower'],
       maxCover: 4, extraDecoyPiles: 5, pileMax: 3
     }
   ];
@@ -105,7 +105,7 @@
   // Pools de objetos que já têm arte 3D (usados por fases infinitas e para
   // manter o jogo 100% em imagens, sem fallback de emoji).
   const ART_TYPES = ['shirt', 'phone', 'snack', 'book', 'sock', 'hat', 'glasses', 'mug',
-                     'key', 'bag', 'apple', 'bottle', 'cup', 'pen'];
+                     'key', 'bag', 'apple', 'bottle', 'cup', 'pen', 'flower', 'laptop', 'game'];
 
   function getConfig(i) {
     if (i < LEVELS.length) return LEVELS[i];
