@@ -76,14 +76,8 @@ html, body {
 
 /* ---------- Tabuleiro (cenário 3D do cômodo) ---------- */
 .board {
-  --cols: 4;
   flex: 1;
   margin: 8px 12px;
-  padding: 20px 10px 28px;
-  display: grid;
-  grid-template-columns: repeat(var(--cols), 1fr);
-  gap: 6px 4px;
-  align-content: start;
   border-radius: 18px;
   background-color: #c98a5a;
   border: 6px solid #a9693c;
@@ -95,10 +89,19 @@ html, body {
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(80% 60% at 50% 30%, transparent 55%, #00000033 100%);
 }
+/* Cada pilha é ancorada num ponto do cenário (prateleira/móvel/chão) */
 .cell {
-  position: relative;
-  height: 96px;
-  display: flex; align-items: flex-end; justify-content: center;
+  position: absolute;
+  width: 0; height: 0;
+  transform-origin: 0 0;
+  transform: scale(var(--sc, 1)) rotate(var(--rot, 0deg));
+}
+/* Sombra de contato para "ancorar" o objeto na superfície */
+.contact-shadow {
+  position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%);
+  width: 56px; height: 16px; border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,.38), rgba(0,0,0,0) 70%);
+  z-index: 0;
 }
 .item {
   position: absolute;
@@ -109,7 +112,7 @@ html, body {
 }
 .item.top { cursor: pointer; }
 .item.top:hover { filter: brightness(1.05); }
-.item.top:hover .visual { transform: translateY(-4px) scale(1.05); }
+.item.top:hover .visual { transform: translateY(-4px) scale(1.06); }
 .item.top:active .visual { transform: translateY(0) scale(0.96); }
 .item .visual { transition: transform .1s; }
 

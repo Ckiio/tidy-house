@@ -182,20 +182,36 @@
   function renderBoard() {
     boardEl.style.setProperty('--cols', level.cols);
     boardEl.innerHTML = '';
+    const cols = level.cols, rows = level.rows;
+    // Bandas de profundidade: prateleira (alto/menor) -> movel (meio) -> chao (baixo/maior)
+    const BAND_Y = [20, 32, 52, 80, 88];
+    const BAND_S = [0.80, 0.88, 0.98, 1.14, 1.20];
+    const seed = levelIndex * 131 + 17;
+    const jit = (n) => { const x = Math.sin((n + 1) * 12.9898 + seed * 0.137) * 43758.5453; return x - Math.floor(x); };
     for (let c = 0; c < work.length; c++) {
-      const pile = work[c];
+      const r = Math.floor(c / cols), col = c % cols;
+      const px = 11 + (col + 0.5) / cols * 78 + (jit(c) - 0.5) * 9;
+      const py = (BAND_Y[r] != null ? BAND_Y[r] : 80) + (jit(c + 50) - 0.5) * 5;
+      const sc = (BAND_S[r] != null ? BAND_S[r] : 1.1) * (0.94 + jit(c + 3) * 0.12);
+      const rot = (jit(c + 7) - 0.5) * 10;
       const cell = document.createElement('div');
       cell.className = 'cell';
       cell.dataset.cell = c;
+      cell.style.left = px + '%';
+      cell.style.top = py + '%';
+      cell.style.setProperty('--rot', rot + 'deg');
+      cell.style.setProperty('--sc', sc);
+      const shadow = document.createElement('div');
+      shadow.className = 'contact-shadow';
+      cell.appendChild(shadow);
+      const pile = work[c];
       pile.forEach((item, idx) => {
         const el = document.createElement('div');
         el.className = 'item' + (idx === pile.length - 1 ? ' top' : '');
-        el.style.bottom = (idx * 15) + 'px';
+        el.style.bottom = (idx * 17) + 'px';
         el.style.zIndex = idx + 1;
         el.appendChild(visual(item.type));
-        if (idx === pile.length - 1) {
-          el.addEventListener('click', () => onTap(c));
-        }
+        if (idx === pile.length - 1) el.addEventListener('click', () => onTap(c));
         cell.appendChild(el);
       });
       boardEl.appendChild(cell);
